@@ -1,0 +1,21 @@
+services:
+  lvl:
+    build: .
+    image: lvl:latest
+    container_name: lvl
+    restart: unless-stopped
+    ports:
+      # 8087, damit Lvl neben Kässeli (8080), Reisli (8081), Bracket (8082), Flux (8084) und Reel (8086) auf derselben NAS laufen kann
+      - "8087:8087"
+    volumes:
+      # Daten bleiben ausserhalb des Containers (auf der Synology z.B. /volume1/docker/lvl/data)
+      - ./data:/data
+      # Programmcode direkt aus diesem Git-Ordner: «Einstellungen → Über Lvl → Nach Updates suchen» holt neue Versionen
+      # ohne Neubau des Containers. Wer das nicht will: diese Zeile entfernen und UPDATE_ENABLED=false setzen.
+      - ./:/app
+    environment:
+      - TZ=Europe/Zurich
+      # Nach «Aktualisieren» neu starten (Docker startet den Container automatisch wieder)
+      - RESTART_ON_UPDATE=true
+      # Optional: RAWG-Schlüssel hier statt unter «Einstellungen» (https://rawg.io/apidocs)
+      # - RAWG_KEY=dein-schluessel

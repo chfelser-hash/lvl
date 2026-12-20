@@ -1,0 +1,16 @@
+# Spieldaten und Cover – niemals ins Repo!
+data/*
+!data/.gitkeep
+lvl-sicherung*.json
+lvl-import*.json
+*.xlsx
+*.xlsm
+*.csv
+
+# Allgemein
+node_modules
+.DS_Store
+Thumbs.db
+*.log
+.env
+test-results/
