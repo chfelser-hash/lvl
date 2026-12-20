@@ -63,6 +63,7 @@ export const FAKE_GAMES = [
   { id: 101, slug: 'sternenfall', name: 'Sternenfall', released: '2024-05-01', platforms: [{ platform: { name: 'PC' } }, { platform: { name: 'PlayStation 5' } }], genres: [{ name: 'Action' }] },
   { id: 102, slug: 'sternenfall-ii', name: 'Sternenfall II', released: '2026-02-01', platforms: [{ platform: { name: 'PlayStation 5' } }], genres: [{ name: 'Action' }, { name: 'RPG' }] },
   { id: 103, slug: 'moorlicht', name: 'Moorlicht', released: '2021-10-10', platforms: [{ platform: { name: 'Nintendo Switch' } }], genres: [{ name: 'Adventure' }] },
+  { id: 105, slug: 'grand-theft-auto-vi', name: 'Grand Theft Auto VI', released: '2026-11-19', platforms: [{ platform: { name: 'PlayStation 5' } }], genres: [{ name: 'Action' }] },
   { id: 104, slug: 'ohne-bild', name: 'Ohne Bild', released: null, platforms: [], genres: [] },
 ];
 

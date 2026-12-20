@@ -38,11 +38,39 @@ async function get(key, url) {
   return res.json();
 }
 
+// Gängige Abkürzungen → so heissen die Spiele in RAWG
+const ABBR = {
+  gta: 'Grand Theft Auto', rdr: 'Red Dead Redemption', tlou: 'The Last of Us', mgs: 'Metal Gear Solid',
+  botw: 'Breath of the Wild', totk: 'Tears of the Kingdom', oot: 'Ocarina of Time', ff: 'Final Fantasy',
+  cod: 'Call of Duty', re: 'Resident Evil', ac: "Assassin's Creed", tr: 'Tomb Raider', kh: 'Kingdom Hearts',
+  dmc: 'Devil May Cry', gow: 'God of War', hzd: 'Horizon Zero Dawn', mk: 'Mortal Kombat', sf: 'Street Fighter',
+};
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI'];
+const ARABIC = Object.fromEntries(ROMAN.map((r, i) => [r.toLowerCase(), i]).filter(([r]) => r));
+
+/** Weitere Schreibweisen für die Suche: «GTA 6» → «Grand Theft Auto VI», «Resident Evil 2» ↔ «Resident Evil II» */
+export function variants(query) {
+  const words = query.split(/\s+/);
+  const expanded = words.map((w) => ABBR[w.toLowerCase()] || w);
+  const toRoman = expanded.map((w) => (/^\d{1,2}$/.test(w) && ROMAN[Number(w)] ? ROMAN[Number(w)] : w));
+  // Einzelne Buchstaben (V, X, I) nur als letztes Wort umwandeln – «GTA V», aber nicht «V Rising»
+  const toArabic = expanded.map((w, i) => (ARABIC[w.toLowerCase()] && (w.length > 1 || (i === expanded.length - 1 && i > 0)) ? String(ARABIC[w.toLowerCase()]) : w));
+  const out = [expanded, toRoman, toArabic].map((x) => x.join(' ')).filter((v) => v.toLowerCase() !== query.toLowerCase());
+  return [...new Set(out)];
+}
+
 export async function search(key, q) {
   const query = String(q || '').trim().slice(0, 100);
   if (query.length < 2) return [];
-  const r = await get(key, `/games?search=${encodeURIComponent(query)}&page_size=8&search_precise=true`);
-  return (r.results || []).map(toResult);
+  const run = async (text, precise = true) => ((await get(key, `/games?search=${encodeURIComponent(text)}&page_size=8${precise ? '&search_precise=true' : ''}`)).results || []).map(toResult);
+  const seen = new Set();
+  const add = (list, into) => { for (const r of list) if (!seen.has(r.rawgId)) { seen.add(r.rawgId); into.push(r); } };
+  // Treffer für Abkürzungen/Zahlen zuerst – «GTA 6» soll GTA VI liefern, nicht irgendein Spiel mit «6»
+  const out = [];
+  for (const v of variants(query)) add(await run(v), out);
+  add(await run(query), out);
+  if (out.length < 3) add(await run(query, false), out);
+  return out.slice(0, 10);
 }
 
 export async function details(key, id) {

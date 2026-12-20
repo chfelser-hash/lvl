@@ -70,6 +70,8 @@ test('Suche in der Datenbank', async () => {
   assert.deepEqual(r.data.results[0].platforms, ['PC', 'PlayStation 5']);
   assert.ok(r.data.results[0].image.endsWith('/media/games/sternenfall.png'));
   assert.deepEqual((await api('GET', '/api/rawg/search?q=s')).data.results, []);
+  // Abkürzung und Zahl: «GTA 6» findet «Grand Theft Auto VI»
+  assert.equal((await api('GET', '/api/rawg/search?q=GTA 6')).data.results[0]?.title, 'Grand Theft Auto VI');
   assert.equal((await api('GET', '/api/rawg/search?q=fehler')).status, 502);
 });
 

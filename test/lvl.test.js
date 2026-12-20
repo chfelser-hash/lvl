@@ -6,7 +6,7 @@ import {
   history, biggestShift, ranking, placement, neighbours, playedYear, tier, fmtRating, fmtHours, isIsoDate, rawgResize, initials, hue,
 } from '../public/js/lvl.js';
 import { cleanRatings, cleanHours, cleanScore, cleanYear, cleanGame, cleanRawg, cleanCheckpoint, cleanSettings, cleanImportItem, httpError } from '../server/clean.js';
-import { toResult, bestMatch } from '../server/rawg.js';
+import { toResult, bestMatch, variants } from '../server/rawg.js';
 
 const game = (id, title, cps, extra = {}) => ({ id, title, status: 'done', checkpoints: cps.map((c, i) => ({ id: id + i, ...c })), ...extra });
 
@@ -200,4 +200,13 @@ test('RAWG-Antwort umwandeln und besten Treffer wählen', () => {
   assert.equal(bestMatch([{ title: 'Some Game: Deluxe' }, { title: 'Other' }], 'Some Game').title, 'Some Game: Deluxe');
   assert.equal(bestMatch([{ title: 'A' }, { title: 'B' }], 'Zzz').title, 'A');
   assert.equal(bestMatch([], 'x'), null);
+});
+
+test('Suche: Abkürzungen und Zahlen', () => {
+  assert.deepEqual(variants('GTA 6'), ['Grand Theft Auto 6', 'Grand Theft Auto VI']);
+  assert.deepEqual(variants('gta v'), ['Grand Theft Auto v', 'Grand Theft Auto 5']);
+  assert.deepEqual(variants('Resident Evil 2'), ['Resident Evil II']);
+  assert.deepEqual(variants('Final Fantasy VII'), ['Final Fantasy 7']);
+  assert.deepEqual(variants('V Rising'), []);
+  assert.deepEqual(variants('Elden Ring'), []);
 });

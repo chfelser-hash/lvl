@@ -1,6 +1,6 @@
 {
   "name": "lvl",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lvl – Games bewerten: Verlauf während dem Spielen, Score und Spiele-History mit Covern (PWA) – auf einer Synology NAS oder lokal betreibbar",
   "private": true,
   "type": "module",
